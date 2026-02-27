@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador EXANI II - Pensamiento Matemático UAM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .option-item:hover { background-color: #f9fafb; transform: translateX(5px); transition: all 0.2s; }
+    </style>
+</head>
+<body class="min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-4xl">
+        
+        <!-- ENCABEZADO -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">📚 Simulador EXANI II</h1>
+            <p class="text-white text-opacity-90">Pensamiento Matemático - UAM</p>
+            <p class="text-white text-opacity-75 text-sm mt-2">50 preguntas tipo CENEVAL</p>
+        </div>
+
+        <!-- SELECTOR DE EXAMEN -->
+        <div id="exam-selector" class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">🎯 Selecciona tu examen</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button class="exam-selector bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-semibold py-6 px-4 rounded-xl transition duration-200 transform hover:scale-105 shadow-lg" data-exam="1">
+                    <span class="text-4xl mb-2 block">🧮</span>
+                    Examen Completo<br>
+                    <span class="text-sm opacity-90">50 preguntas</span>
+                </button>
+                <button class="exam-selector bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white font-semibold py-6 px-4 rounded-xl transition duration-200 transform hover:scale-105 shadow-lg" data-exam="2">
+                    <span class="text-4xl mb-2 block">⚡</span>
+                    Modo Rápido<br>
+                    <span class="text-sm opacity-90">20 preguntas aleatorias</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- REGISTRO DEL ESTUDIANTE -->
+        <div id="student-registration" class="bg-white rounded-2xl shadow-2xl p-8 mb-8 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">📋 Registro del Estudiante</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nombre completo:</label>
+                    <input type="text" id="student-name" placeholder="Ej: Juan Pérez" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <button id="start-exam" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-4 px-6 rounded-lg transition duration-200 text-lg shadow-md">
+                    🚀 Comenzar Examen
+                </button>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DEL EXAMEN -->
+        <div id="exam-content" class="bg-white rounded-2xl shadow-2xl p-8 hidden">
+            <!-- Cabecera del examen -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b">
+                <h2 id="exam-title" class="text-2xl font-bold text-gray-800">Examen de Pensamiento Matemático</h2>
+                <div class="bg-gray-100 px-4 py-2 rounded-lg">
+                    <span class="font-mono text-xl" id="timer">01:30:00</span>
+                </div>
+            </div>
+            
+            <!-- Progreso -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-gray-600">Respondidas</p>
+                    <p class="text-2xl font-bold text-blue-600"><span id="answered-count">0</span>/<span id="total-questions">50</span></p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-gray-600">Correctas</p>
+                    <p class="text-2xl font-bold text-green-600"><span id="correct-count">0</span>/<span id="total-questions2">50</span></p>
+                </div>
+            </div>
+            
+            <!-- Pregunta actual -->
+            <div class="mb-8">
+                <p id="question-text" class="text-lg text-gray-800 font-medium mb-4">Cargando pregunta...</p>
+                <div id="options-container" class="space-y-3">
+                    <!-- Las opciones se generan dinámicamente -->
+                </div>
+            </div>
+            
+            <!-- Botones de navegación -->
+            <div class="flex justify-between items-center mb-6">
+                <button id="prev-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                    ◀ Anterior
+                </button>
+                <button id="next-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Siguiente ▶
+                </button>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div class="flex justify-between items-center">
+                <button id="finish-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200">
+                    ✅ Finalizar Examen
+                </button>
+                <button id="cancel-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200">
+                    ❌ Cancelar
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="results" class="bg-white rounded-2xl shadow-2xl p-8 text-center hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">📊 Resultados del Examen</h2>
+            <div id="score" class="text-2xl mb-8">
+                <!-- Resultados dinámicos -->
+            </div>
+            <div class="flex justify-center space-x-4">
+                <button id="another-exam" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition duration-200">
+                    🔄 Elegir otro examen
+                </button>
+                <button id="home-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition duration-200">
+                    🏠 Volver al inicio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Elementos del DOM ---
+            const examSelectors = document.querySelectorAll('.exam-selector');
+            const studentRegistration = document.getElementById('student-registration');
+            const studentNameInput = document.getElementById('student-name');
+            const startExamBtn = document.getElementById('start-exam');
+            const examContent = document.getElementById('exam-content');
+            const examTitle = document.getElementById('exam-title');
+            const timerDisplay = document.getElementById('timer');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const finishBtn = document.getElementById('finish-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const answeredCount = document.getElementById('answered-count');
+            const correctCount = document.getElementById('correct-count');
+            const totalQuestionsSpan = document.getElementById('total-questions');
+            const totalQuestions2Span = document.getElementById('total-questions2');
+            const resultsDiv = document.getElementById('results');
+            const scoreDisplay = document.getElementById('score');
+            const anotherExamBtn = document.getElementById('another-exam');
+            const homeBtn = document.getElementById('home-btn');
+            const examSelectorDiv = document.getElementById('exam-selector');
+
+            // --- Estado de la aplicación ---
+            let currentExam = null;
+            let currentQuestionIndex = 0;
+            let userAnswers = [];
+            let examData = [];
+            let allQuestions = [];
+            let timerInterval = null;
+            let timeLeft = 5400; // 90 minutos
+            let studentName = '';
+
+            // --- BANCO DE PREGUNTAS (50 preguntas del PDF UAM) ---
+            const questionBank = [
+                // SECCIÓN 1: OPERACIONES CON NÚMEROS ENTEROS (1-6)
+                {
+                    question: "El resultado de -5 - 8 - 1 es:",
+                    options: ["a) -14", "b) 14", "c) -13"],
+                    correct: 0
+                },
+                {
+                    question: "El resultado de -12 - 9 - 4 - 23 es:",
+                    options: ["a) 48", "b) -44", "c) -48"],
+                    correct: 2
+                },
+                {
+                    question: "Al simplificar la expresión -(-7 + 15), se obtiene:",
+                    options: ["a) -8", "b) 8", "c) -22"],
+                    correct: 0
+                },
+                {
+                    question: "Al simplificar la expresión 3(6 - 8) - (3 - 11) - 2(-5 + 4), se obtiene:",
+                    options: ["a) -12", "b) 4", "c) 12"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de (-3)(4 - 5) - (7)(-2) + (-4)(-5)/(2) es:",
+                    options: ["a) 3", "b) 27", "c) 24"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de la operación combinada 4 + (5)(-6)(-2) - 10 es:",
+                    options: ["a) 54", "b) -54", "c) 34"],
+                    correct: 0
+                },
+                
+                // SECCIÓN 2: FRACCIONES Y RAZONES (7-12)
+                {
+                    question: "Al simplificar la fracción compleja (3 - 4/5)/(2 - 1/10), se obtiene:",
+                    options: ["a) 19/24", "b) 22/19", "c) 19/22"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de la operación (1/4 + 1/5)/(1/4 - 1/5) es:",
+                    options: ["a) 9", "b) 1/9", "c) 2/9"],
+                    correct: 0
+                },
+                {
+                    question: "La mitad de un quinto es igual a:",
+                    options: ["a) Un décimo", "b) Un séptimo", "c) Un tercio"],
+                    correct: 0
+                },
+                {
+                    question: "Si se compran 14 dulces con $12.00, ¿cuántos se pueden comprar con $60.00?",
+                    options: ["a) 50", "b) 70", "c) 100"],
+                    correct: 1
+                },
+                {
+                    question: "Un comerciante vende una bolsa en $126.00, y gana 40% sobre el costo. ¿Cuál es el costo de la bolsa?",
+                    options: ["a) $90.00", "b) $75.60", "c) $50.40"],
+                    correct: 0
+                },
+                {
+                    question: "Un auto viaja a 90 km/h y tarda 4 horas en ir de una ciudad a otra. ¿A qué velocidad debe regresar para cubrir dicha distancia en 2 horas y media?",
+                    options: ["a) 120 km/h", "b) 144 km/h", "c) 56.25 km/h"],
+                    correct: 1
+                },
+                
+                // SECCIÓN 3: INTERÉS SIMPLE (13-14)
+                {
+                    question: "¿Qué interés produce $3,450.00 al 6% anual en 3 años?",
+                    options: ["a) $207", "b) $621", "c) $828"],
+                    correct: 1
+                },
+                {
+                    question: "Al invertir cierta cantidad, la señora Domínguez recibe 8% anual. Si al final del año sus intereses son de $624, ¿cuál es el capital invertido?",
+                    options: ["a) $5,400", "b) $7,200", "c) $7,800"],
+                    correct: 2
+                },
+                
+                // SECCIÓN 4: CONJUNTOS (15-18)
+                {
+                    question: "La cardinalidad del conjunto A = {x / x es número primo menor que 10, x∈N} es:",
+                    options: ["a) 3", "b) 4", "c) 5"],
+                    correct: 1
+                },
+                {
+                    question: "La cardinalidad del conjunto B = {x∈N / x + 8 = -3} es:",
+                    options: ["a) 0", "b) 9", "c) ∞"],
+                    correct: 0
+                },
+                {
+                    question: "Si A = {1, 2, 3, 6}, ¿cuál de los siguientes conjuntos es equivalente al conjunto A?",
+                    options: ["a) {a, e, i, o}", "b) {1, 2, 3, 4, 5}", "c) {3, 6}"],
+                    correct: 0
+                },
+                {
+                    question: "Si U = {0,1,2,3,4,5,6,7,8,9} y A = {x∈U / 3≤x<7}, ¿cuál representa A'?",
+                    options: ["a) {0,1,2,3,8,9}", "b) {0,1,2,7,8,9}", "c) {0,1,7,8,9}"],
+                    correct: 1
+                },
+                
+                // SECCIÓN 5: ÁLGEBRA Y POLINOMIOS (19-29)
+                {
+                    question: "La representación matemática del enunciado 'El triple de x' es:",
+                    options: ["a) x³", "b) 3x", "c) x/3"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de (7a² - 2a + 9) + (-3a² - 5a + 7) es:",
+                    options: ["a) 4a² - 7a + 16", "b) 4a² + 7a + 16", "c) -4a² - 7a + 16"],
+                    correct: 0
+                },
+                {
+                    question: "La suma de 8x + 7y - 11 con -5y + 12x - 2 + 3z es:",
+                    options: ["a) 20x - 2y + 13 - 3z", "b) 20x + 2y - 13 + 3z", "c) 3x + 19y - 13 + 3z"],
+                    correct: 1
+                },
+                {
+                    question: "El cociente de (a² + 11a + 10)/(a + 1) es:",
+                    options: ["a) a - 10", "b) a + 10", "c) a + 11"],
+                    correct: 1
+                },
+                {
+                    question: "El cociente de (6x² - 11xy - 35y²)/(3x + 5y) es:",
+                    options: ["a) 2x - 7y", "b) 2x + 7y", "c) 2x - 7y²"],
+                    correct: 0
+                },
+                {
+                    question: "El desarrollo de (x + 6)(x - 6) es:",
+                    options: ["a) x² - 12x + 36", "b) x² - 36", "c) x² + 36"],
+                    correct: 1
+                },
+                {
+                    question: "Al desarrollar (5x + 6)(5x - 9), se obtiene:",
+                    options: ["a) 25x² + 15x - 54", "b) 25x² - 15x - 54", "c) 25x² - 54"],
+                    correct: 1
+                },
+                {
+                    question: "El desarrollo de (x + 4)³ es:",
+                    options: ["a) x³ + 12x² + 48x + 64", "b) x³ + 12x² + 144x + 12", "c) x³ + 12x² + 24x + 12"],
+                    correct: 0
+                },
+                {
+                    question: "Una expresión equivalente a 12x² + 20x es:",
+                    options: ["a) 4(8x² + 16x)", "b) 4x(3x + 5)", "c) x(12x² + 20)"],
+                    correct: 1
+                },
+                {
+                    question: "La factorización de 16x² - 25y² es:",
+                    options: ["a) (4x - 5y)²", "b) (4x - 5y)(4x + 5y)", "c) (4x + 5y)²"],
+                    correct: 1
+                },
+                {
+                    question: "Una expresión equivalente a 6x² + x - 12 es:",
+                    options: ["a) (2x + 3)(3x - 4)", "b) (3x - 2)(2x + 6)", "c) (6x + 4)(x - 3)"],
+                    correct: 0
+                },
+                
+                // SECCIÓN 6: FRACCIONES ALGEBRAICAS Y ECUACIONES (30-37)
+                {
+                    question: "Al simplificar la expresión (8x⁵y⁶)/(16x²y²) se obtiene:",
+                    options: ["a) 2x³y⁴", "b) (1/2)x³y⁴", "c) y⁴/(2x³)"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de 1/x² + 2x/(3x³) - 3/(2x²) es:",
+                    options: ["a) x/(6x²)", "b) 1/(6x²)", "c) 1/(6x)"],
+                    correct: 1
+                },
+                {
+                    question: "El resultado de (x² - y²)/(x - y) - y es:",
+                    options: ["a) x - y", "b) x", "c) (x² - xy)/(x + y)"],
+                    correct: 1
+                },
+                {
+                    question: "Al simplificar la expresión (x³ · x⁶)/(x⁵), se obtiene:",
+                    options: ["a) x⁴", "b) x⁻⁴", "c) x¹⁴"],
+                    correct: 0
+                },
+                {
+                    question: "Una expresión equivalente a [(x^{2m-n} · x^{n-m})/(x^{m-n})]^m es:",
+                    options: ["a) x^{mn}", "b) x^{m²-n}", "c) x^{m-n}"],
+                    correct: 0
+                },
+                {
+                    question: "El valor de x que cumple con la igualdad 5x - 9 = 2x + 3 es:",
+                    options: ["a) x = -4", "b) x = 4", "c) x = -3"],
+                    correct: 1
+                },
+                {
+                    question: "El valor de x que satisface la ecuación 1/(2x-5) = 1/(x+10) es:",
+                    options: ["a) x = -5", "b) x = 5", "c) x = -10"],
+                    correct: 1
+                },
+                {
+                    question: "Las raíces de la ecuación x² - 7x + 12 = 0 son:",
+                    options: ["a) 3, 4", "b) -3, 4", "c) -3, -4"],
+                    correct: 0
+                },
+                
+                // SECCIÓN 7: GEOMETRÍA Y TRIGONOMETRÍA (38-46)
+                {
+                    question: "La distancia entre los puntos A(4, 5) y B(1, 2) es:",
+                    options: ["a) √2", "b) 3√2", "c) 9√2"],
+                    correct: 1
+                },
+                {
+                    question: "El valor de x en el triángulo rectángulo con hipotenusa 13 y cateto 5 es:",
+                    options: ["a) 12", "b) 18", "c) 8"],
+                    correct: 0
+                },
+                {
+                    question: "El volumen de una esfera de radio 4 centímetros es:",
+                    options: ["a) (256π/3) cm³", "b) (64π/3) cm³", "c) 256π cm³"],
+                    correct: 0
+                },
+                {
+                    question: "El volumen de un cono circular recto de altura 12.5 cm y radio 3.2 cm es:",
+                    options: ["a) (64/3)π", "b) (128/3)π", "c) (32/3)π"],
+                    correct: 1
+                },
+                {
+                    question: "En el triángulo ABC, el valor del lado 'c', se obtiene con la expresión:",
+                    options: ["a) √[(9)² + (12)² - 2(9)(12)cos 55°]", "b) √[(9)² + (12)² + 2(9)(12)cos 55°]", "c) √[(9)² - (12)² - 2(9)(12)cos 55°]"],
+                    correct: 0
+                },
+                {
+                    question: "El valor de cos 150° es equivalente a:",
+                    options: ["a) -cos 30°", "b) cos 60°", "c) -cos 60°"],
+                    correct: 0
+                },
+                {
+                    question: "El valor de tan 135° es equivalente a:",
+                    options: ["a) 1", "b) -1", "c) √2"],
+                    correct: 1
+                },
+                {
+                    question: "La expresión sen² x + cos² x es igual a:",
+                    options: ["a) 1", "b) tan x", "c) cot x"],
+                    correct: 0
+                },
+                {
+                    question: "La expresión 1 + tan² α es igual a:",
+                    options: ["a) sec² α", "b) csc² α", "c) 1"],
+                    correct: 0
+                },
+                
+                // SECCIÓN 8: FUNCIONES Y GRÁFICAS (47-50)
+                {
+                    question: "Si f(x) = x² + x, el valor de f(2) es igual a:",
+                    options: ["a) 4", "b) 6", "c) 8"],
+                    correct: 1
+                },
+                {
+                    question: "La asíntota vertical de la función f(x) = (3x+2)/(x+3) es:",
+                    options: ["a) x = 3", "b) x = -3", "c) y = -3"],
+                    correct: 1
+                },
+                {
+                    question: "El dominio de la función f(x) = 1/(x² - 7x - 18) es:",
+                    options: ["a) Df = {x∈R / x ≠ -2, 9}", "b) Df = {x∈R / x ≠ 2, -9}", "c) Df = {x∈R / x ≠ 0}"],
+                    correct: 0
+                },
+                {
+                    question: "La función y = f(x) tiene un punto mínimo en (x₀, y₀) si:",
+                    options: ["a) f'(x₀) = 0 y antes la derivada es positiva y después negativa", "b) f'(x₀) = 0 y antes la derivada es negativa y después positiva", "c) f'(x₀) es mayor que 0"],
+                    correct: 1
+                }
+            ];
+
+            allQuestions = questionBank;
+
+            // Funciones del temporizador
+            function updateTimerDisplay() {
+                const hours = Math.floor(timeLeft / 3600);
+                const minutes = Math.floor((timeLeft % 3600) / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        alert('¡Tiempo terminado! El examen se finalizará automáticamente.');
+                        finishExam();
+                    } else {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+
+            // Funciones del examen
+            function loadExam(examNumber) {
+                if (examNumber === 1) {
+                    // Examen completo: todas las preguntas
+                    examData = [...allQuestions];
+                } else {
+                    // Modo rápido: 20 preguntas aleatorias
+                    examData = [];
+                    const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+                    for (let i = 0; i < 20; i++) {
+                        examData.push(shuffled[i]);
+                    }
+                }
+                
+                currentExam = examNumber;
+                currentQuestionIndex = 0;
+                userAnswers = new Array(examData.length).fill(null);
+                timeLeft = 5400;
+                updateTimerDisplay();
+                
+                totalQuestionsSpan.textContent = examData.length;
+                totalQuestions2Span.textContent = examData.length;
+                
+                const examNames = {
+                    1: 'Examen Completo de Pensamiento Matemático',
+                    2: 'Modo Rápido (20 preguntas)'
+                };
+                examTitle.textContent = examNames[examNumber];
+                
+                loadQuestion();
+                updateAnsweredCount();
+                startTimer();
+            }
+
+            function loadQuestion() {
+                if (!examData.length) return;
+                
+                const question = examData[currentQuestionIndex];
+                questionText.textContent = `Pregunta ${currentQuestionIndex + 1} de ${examData.length}: ${question.question}`;
+                
+                let optionsHtml = '';
+                question.options.forEach((option, index) => {
+                    const isChecked = userAnswers[currentQuestionIndex] === index;
+                    optionsHtml += `
+                        <div class="option-item p-3 border rounded-lg hover:bg-gray-50">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="question-option" value="${index}" ${isChecked ? 'checked' : ''} class="w-5 h-5 text-blue-600">
+                                <span class="text-gray-700">${option}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+                optionsContainer.innerHTML = optionsHtml;
+                
+                document.querySelectorAll('input[name="question-option"]').forEach(radio => {
+                    radio.addEventListener('change', function(e) {
+                        userAnswers[currentQuestionIndex] = parseInt(e.target.value);
+                        updateAnsweredCount();
+                    });
+                });
+                
+                updateNavButtons();
+            }
+
+            function updateNavButtons() {
+                prevBtn.disabled = currentQuestionIndex === 0;
+                nextBtn.disabled = currentQuestionIndex === examData.length - 1;
+            }
+
+            function updateAnsweredCount() {
+                const answered = userAnswers.filter(a => a !== null).length;
+                answeredCount.textContent = answered;
+                
+                let correct = 0;
+                userAnswers.forEach((answer, index) => {
+                    if (answer !== null && answer === examData[index].correct) {
+                        correct++;
+                    }
+                });
+                correctCount.textContent = correct;
+            }
+
+            function finishExam() {
+                if (timerInterval) clearInterval(timerInterval);
+                
+                let correctAnswers = 0;
+                userAnswers.forEach((answer, index) => {
+                    if (answer !== null && examData[index] && answer === examData[index].correct) {
+                        correctAnswers++;
+                    }
+                });
+                
+                const totalQuestions = examData.length;
+                const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+                
+                scoreDisplay.innerHTML = `
+                    <p class="text-xl mb-2">Has respondido correctamente <span class="font-bold text-green-600">${correctAnswers}</span> de <span class="font-bold">${totalQuestions}</span> preguntas.</p>
+                    <p class="text-2xl font-bold ${percentage >= 60 ? 'text-green-600' : 'text-red-600'}">Calificación: ${percentage}%</p>
+                    <p class="text-sm text-gray-500 mt-2">Estudiante: ${studentName || 'No registrado'}</p>
+                `;
+                
+                examContent.classList.add('hidden');
+                resultsDiv.classList.remove('hidden');
+            }
+
+            function resetToExamSelection() {
+                if (timerInterval) clearInterval(timerInterval);
+                
+                examContent.classList.add('hidden');
+                resultsDiv.classList.add('hidden');
+                examSelectorDiv.classList.remove('hidden');
+                studentRegistration.classList.add('hidden');
+                
+                currentExam = null;
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                examData = [];
+                timeLeft = 5400;
+                updateTimerDisplay();
+                studentNameInput.value = '';
+            }
+
+            // Event Listeners
+            examSelectors.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const examNumber = parseInt(this.getAttribute('data-exam'));
+                    studentRegistration.classList.remove('hidden');
+                    startExamBtn.setAttribute('data-selected-exam', examNumber);
+                    studentRegistration.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            startExamBtn.addEventListener('click', function() {
+                studentName = studentNameInput.value.trim();
+                
+                if (!studentName) {
+                    alert('Por favor, ingresa tu nombre para comenzar el examen.');
+                    return;
+                }
+                
+                const selectedExam = parseInt(this.getAttribute('data-selected-exam'));
+                if (!selectedExam) {
+                    alert('Por favor, selecciona un examen primero.');
+                    return;
+                }
+                
+                examSelectorDiv.classList.add('hidden');
+                studentRegistration.classList.add('hidden');
+                examContent.classList.remove('hidden');
+                
+                loadExam(selectedExam);
+            });
+
+            prevBtn.addEventListener('click', function() {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    loadQuestion();
+                }
+            });
+
+            nextBtn.addEventListener('click', function() {
+                if (currentQuestionIndex < examData.length - 1) {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }
+            });
+
+            finishBtn.addEventListener('click', function() {
+                if (confirm('¿Estás seguro de que deseas finalizar el examen?')) {
+                    finishExam();
+                }
+            });
+
+            cancelBtn.addEventListener('click', function() {
+                if (confirm('¿Estás seguro de que deseas cancelar el examen? Todo tu progreso se perderá.')) {
+                    resetToExamSelection();
+                }
+            });
+
+            anotherExamBtn.addEventListener('click', resetToExamSelection);
+            homeBtn.addEventListener('click', resetToExamSelection);
+        });
+    </script>
+</body>
+</html>
